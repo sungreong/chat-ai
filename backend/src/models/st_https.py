@@ -1,3 +1,4 @@
+import json
 from .base import CommunicationStrategy
 from .custom_http import LLMAPI
 from .custom_http.payload import PayloadFactory
@@ -17,7 +18,7 @@ class HttpServiceStrategy(CommunicationStrategy):
         self.llm_type = self.kwargs["llm_type"]
         if "stream" in self.kwargs:
             if isinstance(self.kwargs["stream"], str):
-                self.stream = eval(self.kwargs["stream"].title())
+                self.stream = self.kwargs["stream"].strip().lower() == "true"
             elif isinstance(self.kwargs["stream"], bool):
                 self.stream = self.kwargs["stream"]
             else:
@@ -30,12 +31,13 @@ class HttpServiceStrategy(CommunicationStrategy):
 
     async def execute(self, data: Dict, cancel_signal: asyncio.Event = None):
         # payload_cls = self.factory.create_payload(model_type=self.llm_type, prompt="")
-        # payload_cls.add_prompt(eval(data["message"])["question"])
-        id = str(eval(data["message"])["id"])
+        # payload_cls.add_prompt(message["question"])
+        message = json.loads(data["message"])
+        id = str(message["id"])
         payload = {
             "model": self.kwargs.get("model", "llama2"),
             "id": id,
-            "prompt": eval(data["message"])["question"],
+            "prompt": message["question"],
             "stream": self.stream,
             "options": self.options,
         }

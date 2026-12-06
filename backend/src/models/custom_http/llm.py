@@ -6,7 +6,6 @@ import json
 from typing import Any, Dict, List, Mapping, Optional, Tuple, Union
 
 import requests
-from langchain.llms.base import LLM
 from pydantic import BaseModel, Field  # pylint: disable=no-name-in-module
 from requests.adapters import HTTPAdapter
 from requests.exceptions import RequestException
