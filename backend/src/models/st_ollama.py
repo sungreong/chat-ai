@@ -13,8 +13,7 @@ from typing import Dict, Generator
 import re
 from langchain_core.prompts import ChatPromptTemplate
 
-from langchain_community.chat_models import ChatOllama
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_ollama import ChatOllama
 
 
 class OllamaHTTPStrategy(CommunicationStrategy):
@@ -24,7 +23,7 @@ class OllamaHTTPStrategy(CommunicationStrategy):
         self.url = self.kwargs["url"]
         if "stream" in self.kwargs:
             if isinstance(self.kwargs["stream"], str):
-                self.stream = eval(self.kwargs["stream"].title())
+                self.stream = self.kwargs["stream"].strip().lower() == "true"
             elif isinstance(self.kwargs["stream"], bool):
                 self.stream = self.kwargs["stream"]
             else:
@@ -39,12 +38,13 @@ class OllamaHTTPStrategy(CommunicationStrategy):
         if "model" not in self.kwargs:
             yield {"content": "Model not found in data", "is_last": True}
             return
-        id = str(eval(data["message"])["id"])
+        message = json.loads(data["message"])
+        id = str(message["id"])
 
         payload = {
             "model": self.kwargs.get("model", "llama2"),
             "id": id,
-            "prompt": eval(data["message"])["question"],
+            "prompt": message["question"],
             "stream": self.stream,
             "options": self.options,
         }
@@ -56,7 +56,7 @@ class OllamaHTTPStrategy(CommunicationStrategy):
             top_p=payload["options"].get("top_p", 1.0),
             top_k=payload["options"].get("top_k", 50),
             stop=payload["options"].get("stop", []),
-            timeout=10_000,
+            client_kwargs={"timeout": 10_000},
         )
         prompt = ChatPromptTemplate.from_messages(
             [

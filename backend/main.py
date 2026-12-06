@@ -48,7 +48,9 @@ class UserModelConfig(BaseModel):
 
 # 사용자 정보를 정의하는 Pydantic 모델
 class UserInfo(BaseModel):
-    model_config: UserModelConfig
+    message: str
+    user_id: str
+    user_info: UserModelConfig
 
 
 # 사용자 정보를 정의하는 Pydantic 모델
@@ -72,7 +74,7 @@ async def save_user_info(user_id: str, user_info: UserModelConfig) -> UserInfo:
     """
     # 사용자 ID를 기반으로 사용자 정보를 user_db에 저장
 
-    user_db[user_id] = user_info.dict()
+    user_db[user_id] = user_info.model_dump()
     return {"message": "User info saved", "user_id": user_id, "user_info": user_info}
     # {"message": "User info saved", "user_id": user_id, "user_info": user_info}
 

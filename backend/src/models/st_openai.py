@@ -1,3 +1,4 @@
+import json
 from .base import CommunicationStrategy
 from openai import AsyncOpenAI
 from typing import Dict, AsyncGenerator
@@ -77,7 +78,8 @@ class OpenAIStrategy(CommunicationStrategy):
                 time.sleep(0.5)
                 yield content
 
-        id = str(eval(data["message"])["id"])
+        message = json.loads(data["message"])
+        id = str(message["id"])
         async for content in response_generator():
             if cancel_signal and cancel_signal.is_set():
                 cancel_signal.clear()
